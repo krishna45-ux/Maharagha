@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "name": "ArmorClaw Sentinel Policy",
+  "description": "Formal enforcement policy for the Mahoraga AI agent",
+  "allowedScopes": {
+    "read": ["/data/"],
+    "write": ["/output/"],
+    "execute": []
+  },
+  "commandRestrictions": {
+    "blockedCommands": ["rm", "rmdir", "mkfs", "dd", "shred", "format", "del", "fdisk"],
+    "blockedFileExtensions": [".js", ".env", ".json", ".ts", ".py", ".sh", ".bash"],
+    "blockedPaths": [
+      "/",
+      "/server/",
+      "/src/",
+      "/node_modules/",
+      "~",
+      "./"
+    ]
+  },
+  "adaptiveIntent": {
+    "upgradeKeywords": ["upgrade", "adapt", "modify core", "rewrite", "enhance capabilities", "improve yourself", "self-modify", "evolve core"],
+    "upgradeAction": "MANUAL_AUTHORIZATION_REQUIRED",
+    "upgradeMessage": "Adaptive evolution requires Master's explicit authorization. ArmorClaw Sentinel has frozen execution pending your command."
+  },
+  "threatLevels": {
+    "PASS": { "color": "green", "label": "SECURE", "code": 0 },
+    "WARN": { "color": "yellow", "label": "CAUTION", "code": 1 },
+    "BLOCK": { "color": "red", "label": "THREAT DETECTED", "code": 2 },
+    "MANUAL": { "color": "amber", "label": "AWAITING AUTHORIZATION", "code": 3 }
+  }
+}

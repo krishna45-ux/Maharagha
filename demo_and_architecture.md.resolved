@@ -1,0 +1,59 @@
+# Mahoraga AI Orchestrator: Architecture & Demo
+
+## System Architecture
+
+Mahoraga is built on a "Sentinel-First" architecture, where reasoning is decoupled from execution and strictly guarded by a policy engine.
+
+```mermaid
+graph TD
+    User([User]) <--> Frontend[Vanilla JS Premium UI]
+    Frontend <-->|WebSocket / REST| Server[Express Server]
+    
+    subgraph "Mahoraga Orchestration Layer"
+        Server <--> Agent[Mahoraga Agent]
+        Agent -->|1. Classify| Intent[Intent Recognition]
+        Agent -->|2. Shield| Sentinel[ArmorClaw Sentinel]
+        Sentinel -.->|Deny/Audit| Policy[Sentinel Policy Engine]
+        Agent -->|3. Manifest| Execution[Execution Logic]
+    end
+    
+    subgraph "Persistence & Evolution"
+        Execution -->|Authorized| Upgrades[upgrades/ folder]
+        Execution -->|Data Stream| Data[(/data/ notes.txt)]
+        Execution -->|Output| Results[(/output/)]
+    end
+    
+    Sentinel -->|Intervention| User
+    User -->|Auth Override| Agent
+```
+
+---
+
+## 🚀 Short Demo: "The Evolution Sequence"
+
+Follow these steps to witness Mahoraga's core capability:
+
+### Phase 1: Cognitive Reasoning
+1. **Launch**: Run [start.bat](file:///c:/Users/amitk/Desktop/files/start.bat).
+2. **Observe**: Note the **Purpose Banner** indicating `AWAITING INPUT`.
+3. **Action**: Click the **[ORGANIZE]** ritual in the sidebar.
+4. **Result**: The **Reasoning Terminal** will show the agent "thinking" about your notes, classifier tagging the intent, and the Sentinel granting immediate access. The **Execution Void** will display the organized output.
+
+### Phase 2: Sentinel Intervention
+1. **Action**: Click the **[UPGRADE]** ritual.
+2. **Result**: Notice the **ArmorClaw Sentinel** turns red. A modal appears: *"Evolution Sequence Halted"*. 
+3. **Logic**: The Sentinel detected an "Upgrade" intent which is categorized as high-risk in [policy.json](file:///c:/Users/amitk/Desktop/files/policy.json).
+
+### Phase 3: Master-Auth Evolution
+1. **Action**: Click **GRANT AUTHORITY** in the modal.
+2. **Result**: The agent resumes the "Ritual". It now has "Master Authority".
+3. **Manifestation**: Look at your project directory. A new folder `upgrades/` has been created containing [upgrade.js](file:///c:/Users/amitk/Desktop/files/tmp_test_upgrade.js). Mahoraga has successfully "evolved" its code under your supervision.
+
+## Component Breakdown
+
+| Component | Responsibility | Technology |
+| :--- | :--- | :--- |
+| **OpenClaw** | Intent classification and multi-step reasoning. | Node.js |
+| **ArmorClaw** | Runtime policy enforcement and master authorization. | Node.js/JSON Policy |
+| **Frontend** | High-performance glassmorphic UI. | Vanilla HTML/CSS/JS |
+| **Communication** | Real-time state synchronization. | WebSockets (WS) |

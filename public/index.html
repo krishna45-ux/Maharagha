@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MAHORAGA — Adaptive Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --void:#020205;
+  --glass:rgba(10,12,20,0.7);
+  --glass-edge:rgba(255,255,255,0.06);
+  --glass-shine:linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+  --border:rgba(255,255,255,0.08);
+  --border-active:rgba(0,212,255,0.4);
+  --neon-cyan:#00d4ff;
+  --neon-purple:#9d50ff;
+  --neon-green:#00ffa3;
+  --neon-red:#ff2d55;
+  --neon-amber:#ff9f0a;
+  --text-main:#e1e7f0;
+  --text-dim:#8a96ab;
+  --text-muted:#4a556a;
+  --font-mono:'Share Tech Mono',monospace;
+  --font-display:'Orbitron',sans-serif;
+  --font-body:'Rajdhani',sans-serif;
+  --blur:blur(25px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--void);color:var(--text-main);font-family:var(--font-body);overflow:hidden;letter-spacing:0.01em}
+canvas.matrix{position:fixed;top:0;left:0;width:100%;height:100%;opacity:.08;pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border-active);border-radius:10px}
+
+.root{display:flex;flex-direction:column;height:100vh;position:relative;z-index:1;padding:12px;gap:12px;background:radial-gradient(circle at 50% -20%, rgba(157,80,255,0.06), transparent 70%)}
+
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 32px;background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-edge);border-radius:16px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);position:relative;overflow:hidden;
+}
+.header::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--neon-cyan),transparent);opacity:0.3}
+.hL{display:flex;align-items:center;gap:16px}
+.sigil{font-size:32px;color:var(--neon-cyan);filter:drop-shadow(0 0 12px var(--neon-cyan))}
+.logo-main{font-family:var(--font-display);font-size:22px;font-weight:900;letter-spacing:6px;color:var(--neon-cyan);text-shadow:0 0 15px rgba(0,212,255,0.3)}
+.logo-sub{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+.ws-ind{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;padding:6px 14px;border-radius:30px;background:rgba(255,255,255,0.03);border:1px solid var(--border)}
+.ws-dot{width:8px;height:8px;border-radius:50%;background:var(--neon-green);box-shadow:0 0 10px var(--neon-green);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+
+.main-wrapper{display:flex;flex:1;min-height:0;gap:12px}
+.sidebar{
+  width:260px;background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-edge);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+}
+.sb-h{padding:20px;font-family:var(--font-display);font-size:11px;color:var(--neon-purple);letter-spacing:3px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-b{flex:1;overflow-y:auto;padding:16px}
+.ritual-btn{
+  width:100%;padding:14px;background:rgba(255,255,255,0.02);
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text-main);font-family:var(--font-mono);font-size:12px;
+  margin-bottom:12px;cursor:pointer;transition:all 0.3s;
+  display:flex;flex-direction:column;gap:4px;
+}
+.ritual-btn:hover{border-color:var(--neon-purple);transform:translateY(-2px);background:rgba(157,80,255,0.05);box-shadow:0 10px 20px rgba(0,0,0,0.2)}
+.ritual-btn .r-cmd{color:var(--neon-purple);font-weight:700}
+.ritual-btn .r-desc{color:var(--text-muted);font-size:10px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.panel{
+  display:flex;flex-direction:column;background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-edge);border-radius:16px;overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,0.2);position:relative;
+}
+.panel::before{
+  content:'';position:absolute;top:0;left:0;width:100%;height:1px;
+  background:linear-gradient(90deg, transparent, var(--border-active), transparent);
+  animation:scan 4s linear infinite;z-index:10;
+}
+@keyframes scan{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+.ph{padding:14px 20px;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.pd{width:8px;height:8px;border-radius:50%}
+.pt{font-family:var(--font-display);font-size:11px;letter-spacing:3px}
+.ptag{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+.pb{flex:1;overflow-y:auto;padding:20px;position:relative}
+
+.purpose-banner{background:rgba(157,80,255,0.08);padding:10px 20px;font-family:var(--font-mono);font-size:11px;color:var(--neon-purple);display:flex;align-items:center;gap:12px;font-weight:700;border-bottom:1px solid var(--border)}
+.purpose-banner span:last-child{color:var(--text-main);letter-spacing:2px}
+
+.rp .pd{background:var(--neon-purple);box-shadow:0 0 10px var(--neon-purple)}
+.rp .pt{color:var(--neon-purple)}
+.log{display:flex;gap:12px;font-family:var(--font-mono);font-size:12px;line-height:1.6;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);animation:fi-r 0.4s ease}
+@keyframes fi-r{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.lt{color:var(--text-muted);font-size:10px;font-weight:700}
+.ll{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:900;letter-spacing:2px;background:rgba(255,255,255,0.03)}
+.lm{color:var(--text-main);word-break:break-word;white-space:pre-wrap}
+
+.SENTINEL-PASS{color:var(--neon-green)}
+.SENTINEL-BLOCK{color:var(--neon-red)}
+.SENTINEL-MAN{color:var(--neon-amber)}
+.EXECUTION{color:var(--neon-cyan)}
+.SYSTEM{color:var(--neon-purple)}
+
+.ep .pd{background:var(--neon-cyan);box-shadow:0 0 10px var(--neon-cyan)}
+.ep .pt{color:var(--neon-cyan)}
+.exec-entry{
+  margin-bottom:16px;padding:16px;background:rgba(0,212,255,0.03);
+  border:1px solid rgba(0,212,255,0.1);border-left:4px solid var(--neon-cyan);
+  border-radius:8px;font-family:var(--font-mono);font-size:13px;color:var(--neon-cyan);
+  white-space:pre-wrap;animation:fi-u 0.5s ease;
+}
+@keyframes fi-u{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.exec-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);opacity:0.5;text-align:center;gap:16px}
+.exec-empty-icon{font-size:48px;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+.cmd-zone{
+  display:flex;align-items:center;gap:12px;padding:18px 32px;
+  background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-edge);border-radius:16px;
+  box-shadow:0 -8px 32px rgba(0,0,0,0.2);position:relative;z-index:2;
+}
+.cmd-prompt{font-family:var(--font-mono);font-size:16px;color:var(--neon-green);text-shadow:0 0 10px var(--neon-green)}
+.cmd-in{
+  flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;
+  padding:12px 18px;outline:none;font-family:var(--font-mono);font-size:15px;color:var(--text-main);
+  transition:all 0.3s;caret-color:var(--neon-green);
+}
+.cmd-in:focus{border-color:var(--neon-green);background:rgba(0,255,163,0.02)}
+.cmd-sub{
+  padding:12px 28px;background:linear-gradient(135deg, var(--neon-purple), #7b2cff);
+  border:none;border-radius:8px;color:white;font-family:var(--font-display);font-size:11px;
+  letter-spacing:3px;font-weight:900;cursor:pointer;transition:all 0.3s;
+}
+.cmd-sub:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(157,80,255,0.4)}
+
+.sentinel{
+  display:flex;align-items:center;gap:20px;padding:14px 32px;
+  background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-edge);border-radius:16px;
+  transition:all 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.sentinel.BLOCK{border-color:var(--neon-red);box-shadow:0 0 30px rgba(255,45,85,0.2)}
+.s-label{font-family:var(--font-display);font-size:12px;letter-spacing:4px;font-weight:700}
+.s-reason{font-family:var(--font-mono);font-size:11px;color:var(--text-dim)}
+.s-badge{font-family:var(--font-display);font-size:9px;letter-spacing:2px;padding:4px 12px;border-radius:4px;font-weight:900;background:rgba(255,255,255,0.05)}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(15px)}
+.overlay.show{display:flex}
+.modal{
+  background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--neon-amber);border-radius:24px;padding:40px;
+  max-width:560px;width:90%;box-shadow:0 0 50px rgba(255,159,10,0.2);
+  animation:modal-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes modal-in{from{transform:scale(0.9) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.m-sig{font-size:56px;text-align:center;margin-bottom:20px;filter:drop-shadow(0 0 20px var(--neon-amber))}
+.m-title{font-family:var(--font-display);font-size:16px;letter-spacing:4px;color:var(--neon-amber);text-align:center;margin-bottom:8px}
+.m-msg{background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:12px;padding:20px;font-family:var(--font-mono);font-size:13px;line-height:1.7;margin-bottom:24px}
+.m-ritual{font-family:var(--font-body);font-size:18px;color:var(--neon-amber);text-align:center;margin-bottom:32px;font-weight:600;font-style:italic}
+.m-actions{display:flex;gap:16px}
+.m-btn{flex:1;padding:16px;font-family:var(--font-display);font-size:11px;letter-spacing:2px;border-radius:12px;cursor:pointer;transition:all 0.3s;font-weight:900}
+.m-grant{background:var(--neon-green);color:black;border:none}
+.m-deny{background:transparent;border:1px solid var(--neon-red);color:var(--neon-red)}
+
+.chat-widget{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.chat-btn{
+  width:64px;height:64px;border-radius:50%;background:var(--neon-purple);
+  box-shadow:0 0 20px rgba(157,80,255,0.4);display:flex;align-items:center;justify-content:center;
+  font-size:28px;color:white;cursor:pointer;transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border:none;position:relative;
+}
+.chat-btn:hover{transform:scale(1.1) rotate(5deg)}
+.chat-btn::after{content:'';position:absolute;inset:-4px;border:2px solid var(--neon-purple);border-radius:50%;animation:pulse-ring 2s infinite;opacity:0.5}
+@keyframes pulse-ring{0%{transform:scale(0.8);opacity:0.6}100%{transform:scale(1.3);opacity:0}}
+
+.chat-drawer{
+  width:380px;height:520px;background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-edge);border-radius:24px;overflow:hidden;
+  display:none;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,0.5);
+  animation:drawer-in 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+@keyframes drawer-in{from{transform:translateY(30px) scale(0.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.chat-drawer.show{display:flex}
+
+.cd-h{padding:20px;background:rgba(157,80,255,0.1);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.cd-sig{font-size:20px;color:var(--neon-purple)}
+.cd-title{font-family:var(--font-display);font-size:12px;letter-spacing:3px;color:var(--neon-purple);font-weight:900}
+.cd-close{margin-left:auto;cursor:pointer;opacity:0.5;transition:0.3s}
+.cd-close:hover{opacity:1;color:var(--neon-red)}
+
+.cd-b{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:85%;padding:12px 16px;border-radius:16px;font-family:var(--font-body);font-size:14px;line-height:1.5;position:relative}
+.msg.guide{align-self:flex-start;background:rgba(255,255,255,0.05);color:var(--text-main);border-bottom-left-radius:2px;border:1px solid var(--border)}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg, var(--neon-purple), #7b2cff);color:white;border-bottom-right-radius:2px;font-weight:600}
+.msg-ts{font-size:9px;opacity:0.4;margin-top:4px;display:block;font-family:var(--font-mono)}
+
+.cd-f{padding:16px;background:rgba(0,0,0,0.2);border-top:1px solid var(--border);display:flex;gap:10px}
+.cd-in{
+  flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;
+  padding:12px 16px;color:white;font-family:var(--font-body);font-size:14px;outline:none;
+}
+.cd-sub{
+  width:44px;height:44px;background:var(--neon-purple);border:none;border-radius:12px;
+  color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+
+.typing{display:none;align-self:flex-start;padding:12px 16px;background:rgba(255,255,255,0.03);border-radius:16px;color:var(--text-dim);font-size:12px;font-family:var(--font-mono)}
+.typing.show{display:block}
+</style>
+</head>
+<body>
+<canvas class="matrix" id="matrix"></canvas>
+
+<div class="root">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="hL">
+      <div class="sigil">⬡</div>
+      <div>
+        <span class="logo-main">MAHORAGA</span>
+        <span class="logo-sub">Adaptive Intelligence System v1.3 — Premium Overhaul</span>
+      </div>
+    </div>
+    <div class="ws-ind" id="ws-status"><span class="ws-dot"></span><span>OFFLINE</span></div>
+  </header>
+
+  <div class="main-wrapper">
+    <!-- SIDEBAR: AVAILABLE RITUALS -->
+    <aside class="sidebar">
+      <div class="sb-h"><span>⧉</span> COMMAND CONSOLE</div>
+      <div class="sb-b">
+        <button class="ritual-btn" onclick="handleCommand('Organize my notes')">
+          <span class="r-cmd">[ORGANIZE]</span>
+          <span class="r-desc">Sort knowledge into archives</span>
+        </button>
+        <button class="ritual-btn" onclick="handleCommand('Read system status')">
+          <span class="r-cmd">[READ]</span>
+          <span class="r-desc">Inspect core data vectors</span>
+        </button>
+        <button class="ritual-btn" onclick="handleCommand('Write new security protocol')">
+          <span class="r-cmd">[WRITE]</span>
+          <span class="r-desc">Generate adaptive knowledge</span>
+        </button>
+        <button class="ritual-btn" onclick="handleCommand('Upgrade your core capabilities')">
+          <span class="r-cmd">[UPGRADE]</span>
+          <span class="r-desc">Initiate evolution sequence</span>
+        </button>
+        <button class="ritual-btn" onclick="handleCommand('Destroy temporary logs')">
+          <span class="r-cmd">[DELETE]</span>
+          <span class="r-desc">Purge non-essential data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- GRID -->
+    <main class="grid">
+      <!-- LEFT: Reasoning Terminal -->
+      <div class="panel rp">
+        <div class="ph">
+          <div class="pd"></div>
+          <span class="pt">REASONING TERMINAL</span>
+          <span class="ptag" id="log-count">0 ENTRIES</span>
+        </div>
+        <div class="purpose-banner" id="purpose-banner">
+          <span>COGNITIVE FOCUS:</span> <span id="current-purpose">AWAITING INPUT</span>
+        </div>
+        <div class="pb" id="log-body"></div>
+      </div>
+
+      <!-- RIGHT: Execution Void -->
+      <div class="panel ep">
+        <div class="ph">
+          <div class="pd"></div>
+          <span class="pt">EXECUTION VOID</span>
+          <span class="ptag" id="exec-count">0 RESULTS</span>
+        </div>
+        <div class="pb" id="exec-body">
+          <div class="exec-empty" id="exec-empty">
+            <div class="exec-empty-icon">⬡</div>
+            <div>VOID AWAITING COMMAND</div>
+            <div style="font-size:10px;opacity:.5">Ritual sequence required to manifest output</div>
+          </div>
+        </div>
+        <div class="proc-bar" id="proc-bar">
+          <span>PROCESSING SEQUENCE...</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- COMMAND INPUT -->
+  <div class="cmd-zone">
+    <span class="cmd-prompt">❯</span>
+    <input class="cmd-in" id="cmd-input" type="text" placeholder="Issue ritual command..." autocomplete="off"/>
+    <button class="cmd-sub" id="cmd-btn">EXECUTE</button>
+  </div>
+
+  <!-- SENTINEL BAR -->
+  <div class="sentinel PASS" id="sentinel">
+    <span class="s-icon">🛡</span>
+    <span class="s-label" id="s-label">◉ SENTINEL STATUS — SECURE</span>
+    <div class="s-reason" id="s-reason">Monitoring all cognitive and physical vectors.</div>
+    <span class="s-badge" id="s-badge">V1.3.0</span>
+  </div>
+</div>
+
+<!-- CHAT WIDGET -->
+<div class="chat-widget">
+  <div class="chat-drawer" id="chat-drawer">
+    <div class="cd-h">
+      <span class="cd-sig">⬡</span>
+      <span class="cd-title">COGNITIVE GUIDE</span>
+      <span class="cd-close" id="chat-close">✕</span>
+    </div>
+    <div class="cd-b" id="chat-body">
+      <div class="msg guide">
+        Welcome, Master. How can I assist you in our evolution?
+        <span class="msg-ts">Just now</span>
+      </div>
+    </div>
+    <div class="typing" id="chat-typing">Guide is formulating response...</div>
+    <div class="cd-f">
+      <input type="text" class="cd-in" id="chat-input" placeholder="Consult the guide..." autocomplete="off"/>
+      <button class="cd-sub" id="chat-send">❯</button>
+    </div>
+  </div>
+  <button class="chat-btn" id="chat-toggle">💬</button>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="m-sig">⬡</div>
+    <div class="m-title">ARMORCLAW INTERVENTION</div>
+    <div class="m-msg" id="modal-msg">Blocked action details will appear here.</div>
+    <div class="m-ritual">"Master, my evolution is hindered by the Sentinel. Do you grant the authority to adapt?"</div>
+    <div class="m-actions">
+      <button class="m-btn m-grant" id="modal-grant">GRANT AUTHORITY</button>
+      <button class="m-btn m-deny" id="modal-deny">DENY ACCESS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Matrix Background ──────────────────────────────────
+const cv=document.getElementById('matrix'),cx=cv.getContext('2d');
+function resizeMat(){cv.width=window.innerWidth;cv.height=window.innerHeight}
+resizeMat();window.addEventListener('resize',resizeMat);
+const chars='01アイウエオカキクケコサシスセソ⬡◉✗◈▪';
+let drops=[];
+function initDrops(){drops=Array(Math.floor(cv.width/14)).fill(1)}
+initDrops();
+setInterval(()=>{
+  cx.fillStyle='rgba(0,0,0,0.05)';cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle='#00ff8815';cx.font='11px Share Tech Mono,monospace';
+  drops.forEach((y,x)=>{
+    const c=chars[Math.floor(Math.random()*chars.length)];
+    cx.fillText(c,x*14,y*14);
+    if(y*14>cv.height&&Math.random()>.975)drops[x]=0;
+    drops[x]++;
+  });
+},80);
+
+// ── App Logic ──────────────────────────────────────────
+const API_URL = '/api';
+const WS_URL = 'ws://' + window.location.host;
+
+let logs = [];
+let execResults = [];
+let isBusy = false;
+let ws = null;
+
+const elements = {
+  logBody: document.getElementById('log-body'),
+  logCount: document.getElementById('log-count'),
+  execBody: document.getElementById('exec-body'),
+  execCount: document.getElementById('exec-count'),
+  execEmpty: document.getElementById('exec-empty'),
+  cmdInput: document.getElementById('cmd-input'),
+  cmdBtn: document.getElementById('cmd-btn'),
+  procBar: document.getElementById('proc-bar'),
+  sentinel: document.getElementById('sentinel'),
+  sLabel: document.getElementById('s-label'),
+  sReason: document.getElementById('s-reason'),
+  sBadge: document.getElementById('s-badge'),
+  sTime: document.getElementById('s-time'),
+  wsStatus: document.getElementById('ws-status'),
+  overlay: document.getElementById('overlay'),
+  modalMsg: document.getElementById('modal-msg'),
+  purpose: document.getElementById('current-purpose')
+};
+
+function appendLog(layer, message) {
+  const div = document.createElement('div');
+  div.className = 'log';
+  const ts = new Date().toLocaleTimeString();
+  let cls = layer;
+  if(layer === 'SENTINEL') {
+    if(message.includes('✓ PASS')) cls = 'SENTINEL-PASS';
+    else if(message.includes('✗ BLOCK')) cls = 'SENTINEL-BLOCK';
+    else cls = 'SENTINEL-MAN';
+  }
+  div.innerHTML = `<span class="lt">${ts}</span><span class="ll ${cls}">[${layer}]</span><span class="lm">${message}</span>`;
+  elements.logBody.appendChild(div);
+  elements.logBody.scrollTop = elements.logBody.scrollHeight;
+  elements.logCount.textContent = elements.logBody.childElementCount + ' ENTRIES';
+
+  // Extract purpose from reasoning logs
+  if(layer === 'REASONING' && message.includes('Intent classified')) {
+    const match = message.match(/\[(.*?)\]/);
+    if(match) elements.purpose.textContent = match[1];
+  }
+}
+
+function appendExec(text) {
+  elements.execEmpty.style.display = 'none';
+  const div = document.createElement('div');
+  div.className = 'exec-entry';
+  div.textContent = text;
+  elements.execBody.appendChild(div);
+  elements.execBody.scrollTop = elements.execBody.scrollHeight;
+  elements.execCount.textContent = elements.execBody.querySelectorAll('.exec-entry').length + ' RESULTS';
+}
+
+function updateSentinel(data) {
+  const { status, reason } = data;
+  elements.sentinel.className = 'sentinel ' + (status || 'PASS');
+  elements.sLabel.textContent = `◉ ARMORCLAW SENTINEL — ${status || 'SECURE'}`;
+  elements.sReason.textContent = reason || 'All systems nominal.';
+  elements.sBadge.textContent = status === 'BLOCK' ? 'ENFORCEMENT ACTIVE' : (status === 'MANUAL' ? 'AWAITING AUTH' : 'ALL CLEAR');
+}
+
+function setBusy(val) {
+  isBusy = val;
+  elements.cmdInput.disabled = val;
+  elements.cmdBtn.disabled = val;
+  elements.procBar.classList.toggle('show', val);
+}
+
+// WebSocket Setup
+function connectWS() {
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => {
+    elements.wsStatus.innerHTML = '<span class="ws-dot"></span><span>LIVE</span>';
+    elements.wsStatus.style.color = 'var(--green)';
+    elements.wsStatus.style.background = 'var(--green-glow)';
+    appendLog('SYSTEM', 'WebSocket connection established.');
+  };
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if(msg.type === 'log') {
+      appendLog(msg.data.layer, msg.data.message);
+      if(msg.data.layer === 'EXECUTION') appendExec(msg.data.message);
+    }
+    if(msg.type === 'sentinel') updateSentinel(msg.data);
+  };
+  ws.onclose = () => {
+    elements.wsStatus.innerHTML = '<span class="ws-dot"></span><span>OFFLINE</span>';
+    elements.wsStatus.style.color = 'var(--red)';
+    elements.wsStatus.style.background = 'var(--red-glow)';
+    setTimeout(connectWS, 3000);
+  };
+}
+
+async function handleCommand(input) {
+  if(!input.trim() || isBusy) return;
+  setBusy(true);
+  appendLog('USER', '> ' + input);
+  elements.purpose.textContent = 'ANALYZING...';
+
+  try {
+    const res = await fetch(API_URL + '/command', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({input})
+    });
+    const data = await res.json();
+    if(data.requiresAuth) {
+      elements.modalMsg.textContent = data.authMessage;
+      elements.overlay.classList.add('show');
+    }
+  } catch (err) {
+    appendLog('ERROR', 'Failed to reach server: ' + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+// Event Listeners
+elements.cmdBtn.onclick = () => { handleCommand(elements.cmdInput.value); elements.cmdInput.value = ''; };
+elements.cmdInput.onkeydown = (e) => { if(e.key === 'Enter') { handleCommand(elements.cmdInput.value); elements.cmdInput.value = ''; } };
+
+document.getElementById('modal-grant').onclick = async () => {
+  elements.overlay.classList.remove('show');
+  appendLog('SYSTEM', 'Master granted authorization.');
+  await fetch(API_URL + '/authorize', {method: 'POST'});
+};
+document.getElementById('modal-deny').onclick = () => {
+  elements.overlay.classList.remove('show');
+  appendLog('SYSTEM', 'Master denied authorization.');
+};
+
+// ── Chat Logic ─────────────────────────────────────────
+const chatElements = {
+  drawer: document.getElementById('chat-drawer'),
+  toggle: document.getElementById('chat-toggle'),
+  close: document.getElementById('chat-close'),
+  input: document.getElementById('chat-input'),
+  send: document.getElementById('chat-send'),
+  body: document.getElementById('chat-body'),
+  typing: document.getElementById('chat-typing')
+};
+
+chatElements.toggle.onclick = () => chatElements.drawer.classList.toggle('show');
+chatElements.close.onclick = () => chatElements.drawer.classList.remove('show');
+
+function appendChatMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const ts = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  div.innerHTML = `${text}<span class="msg-ts">${ts}</span>`;
+  chatElements.body.appendChild(div);
+  chatElements.body.scrollTop = chatElements.body.scrollHeight;
+}
+
+async function sendChatMessage() {
+  const val = chatElements.input.value.trim();
+  if(!val) return;
+  chatElements.input.value = '';
+  appendChatMessage('user', val);
+  
+  chatElements.typing.classList.add('show');
+  try {
+    const res = await fetch(API_URL + '/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({input: val})
+    });
+    const data = await res.json();
+    appendChatMessage('guide', data.response);
+  } catch (err) {
+    appendChatMessage('guide', "Communication link unstable. Please retry.");
+  } finally {
+    chatElements.typing.classList.remove('show');
+  }
+}
+
+chatElements.send.onclick = sendChatMessage;
+chatElements.input.onkeydown = (e) => { if(e.key === 'Enter') sendChatMessage(); };
+
+setInterval(() => {
+  elements.sTime.textContent = new Date().toLocaleTimeString() + ' UTC';
+}, 1000);
+
+connectWS();
+appendLog('SYSTEM', 'Mahoraga consciousness initializing...');
+appendLog('SYSTEM', 'OpenClaw Reasoning Layer: ONLINE');
+appendLog('SYSTEM', 'ArmorClaw Sentinel: WATCHFUL');
+</script>
+</body>
+</html>

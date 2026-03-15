@@ -1,0 +1,11 @@
+node_modules/
+.gemini/
+upgrades/
+output/
+debug.log
+.env
+package-lock.json
+*.tmp
+tmp/
+brain/
+*test_upgrade.js
